@@ -1,7 +1,7 @@
 // feitonglu.com: wires the knitted hero, the red thread and the finale sweater to scrolling.
 
 import { KnitFabric, Field, ASPECT } from './knit.js';
-import { heroChart, sweaterChart, nameLines, nameBlock, SWEATER } from './patterns.js';
+import { heroChart, sweaterChart, NAME_LINES, nameBlock, SWEATER } from './patterns.js';
 import { Thread } from './thread.js';
 
 const root = document.documentElement;
@@ -67,11 +67,12 @@ function docBox(el) {
 function layoutHero() {
   const W = sticky.clientWidth;
   const H = sticky.clientHeight;
-  const lines = nameLines(W / H);
+  const lines = NAME_LINES;
   const block = nameBlock(lines);
-  let cell = (W * (lines.length === 3 ? 0.84 : 0.62)) / block.cols;
+  // the name spans most of a narrow screen, easing to about two thirds of a wide one
+  let cell = (W * clamp(1.14 - 0.43 * (W / H), 0.62, 0.88)) / block.cols;
   cell = Math.min(cell, (H * 0.5) / (block.rows * ASPECT));
-  cell = clamp(cell, 7, 30);
+  cell = clamp(cell, 5, 30);
   const cellH = cell * ASPECT;
   const visCols = W / cell;
   const visRows = H / cellH;
@@ -80,7 +81,9 @@ function layoutHero() {
   const below = 0.3;
   const cols = Math.ceil(left + visCols) + 1;
   const rows = Math.ceil(visRows + below) + 1;
-  hero.setChart(heroChart(cols, rows, { lines, left, visCols, visRows, below }));
+  // a hem deep enough to hold the scroll hint, however small the stitches get
+  const rib = clamp(Math.round(Math.max(visRows * 0.075, 66 / cellH)), 4, 16);
+  hero.setChart(heroChart(cols, rows, { lines, left, visCols, visRows, below, rib }));
   hero.layout(W, H, cell, -left * cell, H + below * cellH - rows * cellH);
   S.zone = Math.max(1, heroEl.offsetHeight - sticky.offsetHeight);
   S.lastU = -1;

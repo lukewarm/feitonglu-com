@@ -62,10 +62,8 @@ function lineWidth(text) {
   return w - LETTER_GAP;
 }
 
-// The name is knit on two lines in landscape and three (by syllable) in portrait.
-export function nameLines(aspect) {
-  return aspect < 0.9 ? ['FEI', 'TONG', 'LU'] : ['FEITONG', 'LU'];
-}
+// The name is knit as FEITONG over LU on every screen, so the first name stays in one piece.
+export const NAME_LINES = ['FEITONG', 'LU'];
 
 export function nameBlock(lines) {
   return {
@@ -76,13 +74,13 @@ export function nameBlock(lines) {
 
 // The hero: a red sweater front with the name in cream, a band of hearts and a ribbed hem.
 // left: chart column at the screen's left edge; visCols/visRows: stitches on screen; below:
-// how much of the bottom row hangs below the screen (the chart's top row may be cut off).
-export function heroChart(cols, rows, { lines, left, visCols, visRows, below }) {
+// how much of the bottom row hangs below the screen (the chart's top row may be cut off);
+// rib: rows of ribbing at the hem.
+export function heroChart(cols, rows, { lines, left, visCols, visRows, below, rib }) {
   const ch = chart(cols, rows);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) put(ch, c, r, RED);
 
   // K2P2 rib along the hem
-  const rib = Math.max(4, Math.min(7, Math.round(visRows * 0.075)));
   for (let r = rows - rib; r < rows; r++) {
     for (let c = 0; c < cols; c++) if (c % 4 >= 2) put(ch, c, r, RED, PURL);
   }
