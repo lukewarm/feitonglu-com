@@ -39,7 +39,8 @@ Adding `?hq` to the URL keeps the knit at full resolution. Use it when re-captur
 ## Publishing
 
 Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which
-publishes `site/` to GitHub Pages.
+publishes `site/` to GitHub Pages. On the way it adds the commit to the script and stylesheet URLs
+(`main.js?v=…`), because Cloudflare tells browsers to keep those files for a day.
 
 The custom domain is `feitonglu.com` (set in the repo's Pages settings). DNS is on Cloudflare:
 
